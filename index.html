@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>속초 가족 여행 - 산과 문화 (인터랙티브)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Song+Myung&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+/* 1. RESET & BASIC SETUP */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #2d3436; /* Dark background for cinema feel */
+  margin: 0;
+  padding: 0;
+  font-family: 'Noto Sans KR', sans-serif;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden; /* Prevent scrolling */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 2. SLIDER CONTAINER */
+#presentation-container {
+  width: 1280px;
+  height: 720px;
+  position: relative;
+  background-color: #fff;
+  border-radius: 24px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+/* 3. INDIVIDUAL SLIDES */
+.slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+  transform: scale(0.95); /* Slight zoom out default */
+  padding: 50px;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff; /* Ensure bg is white */
+  z-index: 1;
+}
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  z-index: 2;
+}
+
+/* 3.1 BACKGROUND DECORATION (Shared) */
+.slide::before {
+  content: '';
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(136, 176, 75, 0.1) 0%, rgba(255, 255, 255, 0) 70%);
+  border-radius: 50%;
+  z-index: -1;
+}
+
+/* 4. ANIMATIONS */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.8); }
+  70% { transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Staggered Animation for content */
+.slide.active h1, 
+.slide.active h2, 
+.slide.active .subtitle,
+.slide.active hr {
+  animation: fadeInUp 0.8s ease forwards;
+}
+
+.slide.active .content-area {
+  animation: fadeInUp 0.8s ease forwards 0.2s; /* Delay */
+  opacity: 0; /* Start hidden */
+}
+
+.slide.active .image-wrapper img,
+.slide.active .bleed-image-side,
+.slide.active .tile,
+.slide.active .img-tile {
+  animation: popIn 0.6s ease forwards 0.4s;
+  opacity: 0;
+}
+
+/* 5. NAVIGATION UI */
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: rgba(255, 255, 255, 0.8);
+  border: none;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  cursor: pointer;
+  font-size: 24px;
+  color: #2d3436;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  z-index: 10;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-btn:hover {
+  background-color: #88b04b;
+  color: white;
+  transform: translateY(-50%) scale(1.1);
+}
+
+.prev-btn { left: 30px; }
+.next-btn { right: 30px; }
+
+.progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 6px;
+  background-color: #88b04b;
+  width: 0%;
+  transition: width 0.3s ease;
+  z-index: 10;
+}
+
+.slide-number {
+  position: absolute;
+  bottom: 20px;
+  right: 30px;
+  font-size: 14px;
+  color: #b2bec3;
+  z-index: 9;
+}
+
+/* 6. CONTENT STYLES (Kept from previous, tweaked for container) */
+h1 {
+  font-family: 'Song Myung', serif;
+  font-size: 76px;
+  font-weight: 400;
+  color: #273c2c;
+  margin: 0;
+}
+
+.slide-title {
+  font-size: 42px;
+  font-weight: 700;
+  color: #2d3436;
+  margin-bottom: 20px;
+  border-left: 6px solid #88b04b;
+  padding-left: 20px;
+}
+
+p, li {
+  font-size: 20px;
+  line-height: 1.6;
+  color: #636e72;
+  margin-bottom: 10px;
+}
+
+.subtitle { font-size: 26px; color: #636e72; font-weight: 300; margin-top: 15px; }
+
+/* Layout Helpers */
+.title-layout {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)), url('http://googleusercontent.com/image_collection/image_retrieval/17573482512236441965');
+  background-size: cover;
+  border-radius: 20px;
+}
+
+.content-area { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+
+.tiled-content { display: flex; gap: 30px; width: 100%; }
+.tile { 
+  background: #fdfdfd; border: 1px solid #eee; border-radius: 16px; padding: 30px; flex: 1; text-align: center; 
+  box-shadow: 0 4px 6px rgba(0,0,0,0.02); transition: transform 0.3s;
+}
+.tile:hover { transform: translateY(-10px) !important; background-color: #f0f7e6; } /* Fun hover */
+
+.two-column { display: flex; gap: 50px; align-items: center; height: 100%; }
+.two-column > div { flex: 1; }
+
+.image-wrapper { height: 400px; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+.image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Bleed Image Fix for Absolute Slide */
+.bleed-layout { padding: 0 !important; display: grid !important; grid-template-columns: 1fr 1fr; }
+.bleed-content { padding: 60px; display: flex; flex-direction: column; justify-content: center; }
+.bleed-img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Full BG */
+.full-bg-slide { padding: 0 !important; background-size: cover; background-position: center; }
+.full-bg-overlay { 
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); 
+  width: 100%; height: 100%; padding: 60px; display: flex; flex-direction: column; justify-content: flex-end; 
+}
+.full-bg-overlay h2 { color: white; font-size: 56px; text-shadow: 2px 2px 5px rgba(0,0,0,0.5); }
+.full-bg-overlay p { color: #f1f2f6; font-size: 24px; }
+
+/* Tiled Images */
+.tiled-images-container { display: flex; gap: 20px; height: 380px; width: 100%; }
+.img-tile { flex: 1; position: relative; border-radius: 16px; overflow: hidden; }
+.img-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+.img-tile:hover img { transform: scale(1.1); } /* Zoom hover */
+.img-tile .caption {
+  position: absolute; bottom: 0; left: 0; width: 100%; 
+  background: rgba(0,0,0,0.6); color: white; padding: 15px; text-align: center;
+}
+
+/* Confetti Canvas */
+#confetti-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 99;
+}
+</style>
+</head>
+<body>
+
+<div id="presentation-container">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Navigation -->
+    <button class="nav-btn prev-btn" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="nav-btn next-btn" onclick="nextSlide()"><i class="fa-solid fa-chevron-right"></i></button>
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="slide-number" id="slideNumber">1 / 10</div>
+
+    <!-- Slide 1: Title -->
+    <div class="slide active">
+        <div class="title-layout">
+            <h1>속초 가족 여행</h1>
+            <hr style="width:100px; border:2px solid #88b04b; margin:30px auto;">
+            <p class="subtitle">숲의 향기와 문화가 있는 3박 4일</p>
+            <p style="margin-top:20px; font-size:16px; color:#888;"><i class="fa-solid fa-keyboard"></i> 키보드 방향키를 사용하여 이동하세요</p>
+        </div>
+    </div>
+
+    <!-- Slide 2: Transport -->
+    <div class="slide">
+        <h2 class="slide-title">교통편 및 렌트카 정보</h2>
+        <div class="content-area">
+            <div class="tiled-content">
+                <div class="tile">
+                    <div class="icon" style="font-size:48px; color:#88b04b; margin-bottom:20px;"><i class="fa-solid fa-car-side"></i></div>
+                    <h3>롯데렌터카</h3>
+                    <p>SUV 다수 보유<br>신뢰할 수 있는 서비스</p>
+                    <p style="color:#e17055; font-weight:bold;">1588-1230</p>
+                </div>
+                <div class="tile">
+                    <div class="icon" style="font-size:48px; color:#88b04b; margin-bottom:20px;"><i class="fa-solid fa-van-shuttle"></i></div>
+                    <h3>SK 렌터카</h3>
+                    <p>회원 할인 혜택<br>완전 자차 보험</p>
+                    <p style="color:#e17055; font-weight:bold;">1599-9111</p>
+                </div>
+                <div class="tile">
+                    <div class="icon" style="font-size:48px; color:#88b04b; margin-bottom:20px;"><i class="fa-solid fa-map-location-dot"></i></div>
+                    <h3>이동 팁</h3>
+                    <p>속초는 도로 정비가 잘 되어<br>주요 관광지 이동이 편리합니다.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Accommodation -->
+    <div class="slide">
+        <h2 class="slide-title">숙소: 롯데리조트 속초</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div class="text-column">
+                    <h3>산과 숲이 어우러진 힐링</h3>
+                    <ul style="list-style:none; padding:0;">
+                        <li style="margin-bottom:15px;"><i class="fa-solid fa-spa" style="color:#88b04b; margin-right:10px;"></i> 실내 워터파크 & 사우나</li>
+                        <li style="margin-bottom:15px;"><i class="fa-solid fa-tree" style="color:#88b04b; margin-right:10px;"></i> 숲속 산책로 보유</li>
+                        <li style="margin-bottom:15px;"><i class="fa-solid fa-bed" style="color:#88b04b; margin-right:10px;"></i> 가족을 위한 넓은 객실</li>
+                    </ul>
+                    <p style="font-weight:bold; color:#e17055;">예약: 1588-4355</p>
+                </div>
+                <div class="image-wrapper">
+                    <img src="http://googleusercontent.com/image_collection/image_retrieval/1807061127362880700" alt="롯데리조트">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Day 1 (Bleed) -->
+    <div class="slide bleed-layout">
+        <div class="bleed-content">
+            <h2 class="slide-title">1일차: 속초시립박물관</h2>
+            <p><strong>살아있는 역사 체험</strong></p>
+            <p>실향민문화촌에서 1950년대의 생활상을 엿볼 수 있습니다. 발해역사관과 민속 체험은 아이들에게 유익한 배움, 부모님께는 추억을 선물합니다.</p>
+            <div style="margin-top:20px; padding:15px; background:#f0f7e6; border-radius:10px;">
+                <i class="fa-solid fa-star" style="color:#f1c40f;"></i> <strong>Fun Point:</strong> 옛날 교복 입어보기 체험을 놓치지 마세요!
+            </div>
+        </div>
+        <img class="bleed-img" src="http://googleusercontent.com/image_collection/image_retrieval/9683152825270875264" alt="실향민문화촌">
+    </div>
+
+    <!-- Slide 5: Day 2 (Full BG) -->
+    <div class="slide full-bg-slide" style="background-image: url('http://googleusercontent.com/image_collection/image_retrieval/17573482512236441965');">
+        <div class="full-bg-overlay">
+            <h2>2일차: 설악산 국립공원</h2>
+            <p>케이블카를 타고 편안하게 오르는 권금성. 웅장한 울산바위와 푸른 산맥이 주는 압도적인 감동을 느껴보세요.</p>
+        </div>
+    </div>
+
+    <!-- Slide 6: Food -->
+    <div class="slide">
+        <h2 class="slide-title">맛집: 학사평 순두부</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div class="image-wrapper">
+                    <img src="http://googleusercontent.com/image_collection/image_retrieval/17554945729875625972" alt="순두부">
+                </div>
+                <div class="text-column">
+                    <h3>속이 편안한 고소함</h3>
+                    <p>100% 국산 콩과 동해의 맑은 심층수로 만든 담백한 맛. 자극적이지 않아 아이들과 어르신 모두에게 최고의 식사입니다.</p>
+                    <p style="margin-top:20px;"><i class="fa-solid fa-thumbs-up" style="color:#88b04b;"></i> 추천: 황태구이 정식</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Day 3 (Tiles) -->
+    <div class="slide">
+        <h2 class="slide-title">3일차: 시장 투어 & 문화</h2>
+        <div class="content-area">
+            <div class="tiled-images-container">
+                <div class="img-tile">
+                    <img src="http://googleusercontent.com/image_collection/image_retrieval/15113250102410316558" alt="시장">
+                    <div class="caption">관광수산시장</div>
+                </div>
+                <div class="img-tile">
+                    <img src="http://googleusercontent.com/image_collection/image_retrieval/4201841948390420497" alt="순대">
+                    <div class="caption">오징어순대</div>
+                </div>
+                <div class="img-tile">
+                    <img src="https://placehold.co/400x300/f1f2f6/2f3542?text=Hot+Teok" alt="호떡">
+                    <div class="caption">씨앗호떡</div>
+                </div>
+            </div>
+            <p style="text-align:center; margin-top:20px;">시장의 활기와 맛있는 냄새를 따라가 보세요!</p>
+        </div>
+    </div>
+
+    <!-- Slide 8: Snack -->
+    <div class="slide">
+        <h2 class="slide-title">필수 간식: 만석닭강정</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div class="text-column">
+                    <h3>식어도 맛있는 마법</h3>
+                    <p>속초 여행의 상징과도 같은 닭강정입니다. 매콤달콤한 소스는 야식으로 완벽하며, 선물용으로도 인기가 높습니다.</p>
+                    <p><i class="fa-solid fa-store" style="color:#88b04b;"></i> 중앙시장 본점 / 엑스포점</p>
+                </div>
+                <div class="image-wrapper">
+                    <img src="http://googleusercontent.com/image_collection/image_retrieval/3668147099281240568" alt="닭강정">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Day 4 (Bleed) -->
+    <div class="slide bleed-layout">
+        <div class="bleed-content">
+            <h2 class="slide-title">4일차: 다이나믹 메이즈</h2>
+            <p><strong>마지막은 신나게!</strong></p>
+            <p>온 몸을 사용하는 실내 미로 탈출 게임입니다. 서로 돕고 웃으며 미션을 해결하는 동안 가족애가 더욱 끈끈해집니다.</p>
+            <div style="margin-top:20px; padding:15px; background:#fff3e0; border-radius:10px; color:#e67e22;">
+                <i class="fa-solid fa-bolt"></i> <strong>Tip:</strong> 편안한 바지를 입고 가세요!
+            </div>
+        </div>
+        <img class="bleed-img" src="http://googleusercontent.com/image_collection/image_retrieval/810108374707296953" alt="다이나믹 메이즈">
+    </div>
+
+    <!-- Slide 10: Closing -->
+    <div class="slide">
+        <div class="title-layout" style="background-image:none; background-color:#f8f9fa;">
+            <h1 style="color:#e17055;">Happy Holiday!</h1>
+            <p class="subtitle">가족과 함께하는 소중한 추억이 되길 바랍니다.</p>
+            <div style="margin-top:40px; font-size:24px; color:#2d3436;">
+                <i class="fa-solid fa-heart" style="color:#e74c3c; animation: popIn 1s infinite alternate;"></i> 
+                즐거운 여행 되세요!
+            </div>
+            <button onclick="location.reload()" style="margin-top:30px; padding:10px 20px; border-radius:20px; border:1px solid #ddd; background:white; cursor:pointer;">처음으로</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const progressBar = document.getElementById('progressBar');
+    const slideNumberDisplay = document.getElementById('slideNumber');
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // 1. Navigation Logic
+    function updateSlide() {
+        slides.forEach((slide, index) => {
+            slide.classList.remove('active');
+            if (index === currentSlide) {
+                slide.classList.add('active');
+            }
+        });
+
+        // Update Progress Bar
+        const progress = ((currentSlide + 1) / totalSlides) * 100;
+        progressBar.style.width = `${progress}%`;
+        
+        // Update Number
+        slideNumberDisplay.textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+        // Trigger Confetti on last slide
+        if (currentSlide === totalSlides - 1) {
+            startConfetti();
+        } else {
+            stopConfetti();
+        }
+    }
+
+    function nextSlide() {
+        if (currentSlide < totalSlides - 1) {
+            currentSlide++;
+            updateSlide();
+        }
+    }
+
+    function prevSlide() {
+        if (currentSlide > 0) {
+            currentSlide--;
+            updateSlide();
+        }
+    }
+
+    // Keyboard Control
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Initialize
+    updateSlide();
+
+    // 2. Simple Confetti Effect for Last Slide
+    let particles = [];
+    let animationId;
+
+    canvas.width = 1280;
+    canvas.height = 720;
+
+    function createParticle() {
+        return {
+            x: Math.random() * canvas.width,
+            y: -20,
+            size: Math.random() * 8 + 4,
+            color: ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6'][Math.floor(Math.random() * 5)],
+            speedY: Math.random() * 3 + 2,
+            speedX: Math.random() * 2 - 1
+        };
+    }
+
+    function updateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        if (particles.length < 150) {
+            particles.push(createParticle());
+        }
+
+        particles.forEach((p, index) => {
+            p.y += p.speedY;
+            p.x += p.speedX;
+            
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (p.y > canvas.height) {
+                particles[index] = createParticle();
+            }
+        });
+
+        animationId = requestAnimationFrame(updateConfetti);
+    }
+
+    function startConfetti() {
+        if (!animationId) {
+            particles = [];
+            updateConfetti();
+        }
+    }
+
+    function stopConfetti() {
+        if (animationId) {
+            cancelAnimationFrame(animationId);
+            animationId = null;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+</script>
+
+</body>
+</html>
+```
